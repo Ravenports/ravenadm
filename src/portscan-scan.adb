@@ -1276,7 +1276,7 @@ package body PortScan.Scan is
                if DIR.Exists (bucket_dir) and then
                  DIR.Kind (bucket_dir) = DIR.Directory
                then
-
+                  tempstore.Clear;
                   DIR.Start_Search (Search    => Inner_Search,
                                     Directory => bucket_dir,
                                     Filter    => (DIR.Ordinary_File => True, others => False),
