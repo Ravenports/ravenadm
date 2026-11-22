@@ -58,6 +58,7 @@ initialize_ravenexec(void)
    return (0);
 }
 
+
 /*
  * --------------------
  * --  reap_process  --
@@ -107,6 +108,10 @@ kill_process_tree (pid_t reaper_pid)
          killemall.rk_sig = SIGKILL;
          killemall.rk_flags = 0;
          reap_rc = procctl(P_PID, reaper_pid, PROC_REAP_KILL, &killemall);
+		 if (reap_rc < 0 && errno == ESRCH)
+		 {
+            reap_rc = 0;
+		 }
       }
    }
    if (reap_rc == 0)
