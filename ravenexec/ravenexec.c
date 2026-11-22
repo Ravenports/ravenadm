@@ -33,6 +33,19 @@
 #endif
 
 /*
+ * -------------------------
+ * --  notice_child_exit  --
+ * -------------------------
+ * Keep SIGCHLD available to the new wait loop.
+ */
+static void
+notice_child_exit(int signo)
+{
+   (void)signo;
+}
+
+
+/*
  * --------------------
  * --  reap_process  --
  * --------------------
@@ -81,6 +94,8 @@ kill_process_tree (pid_t reaper_pid)
          killemall.rk_sig = SIGKILL;
          killemall.rk_flags = 0;
          reap_rc = procctl(P_PID, reaper_pid, PROC_REAP_KILL, &killemall);
+		 if (reap_rc < 0 && errno == ESRCH)
+            reap_rc = 0;
       }
    }
    if (reap_rc == 0)
@@ -335,8 +350,12 @@ main (int argc, char *argv[])
    memset(&action, 0, sizeof(action));
    action.sa_handler = SIG_DFL;
    sigemptyset(&action.sa_mask);
-   if (sigaction(SIGUSR1, &action, NULL) < 0 ||
-       sigaction(SIGCHLD, &action, NULL) < 0)
+   if (sigaction(SIGUSR1, &action, NULL) < 0)
+   {
+	   return (1);
+   }
+   action.sa_handler = notice_child_exit;
+   if (sigaction(SIGCHLD, &action, NULL) < 0)
    {
       return (1);
    }
