@@ -847,7 +847,7 @@ package body Port_Specification.Buildsheet is
          if TIO.Is_Open (makefile_handle) then
             TIO.Close (makefile_handle);
          end if;
-         TIO.Put_Line ("PROBLEM: Buildsheet generation aborted");
+         TIO.Put_Line ("PROBLEM: Aborted buildsheet generation");
          TIO.Put_Line (EX.Exception_Information (issue));
 
    end generator;

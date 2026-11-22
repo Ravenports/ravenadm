@@ -1750,7 +1750,7 @@ package body Specification_Parser is
 
 
    --------------------------------------------------------------------------------------------
-   --  passed_late_validity_checks
+   --  late_validity_check_error
    --------------------------------------------------------------------------------------------
    function late_validity_check_error (spec : PSP.Portspecs) return String
    is
@@ -2159,7 +2159,7 @@ package body Specification_Parser is
 
 
    --------------------------------------------------------------------------------------------
-   --  tranform_filenames
+   --  transform_filename
    --------------------------------------------------------------------------------------------
    function transform_filename
      (filename    : String;

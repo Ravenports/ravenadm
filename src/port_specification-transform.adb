@@ -1719,7 +1719,7 @@ package body Port_Specification.Transform is
 
 
    --------------------------------------------------------------------------------------------
-   --  apply_gettext_runtime_module
+   --  apply_gettext_module
    --------------------------------------------------------------------------------------------
    procedure apply_gettext_module (specs : in out Portspecs)
    is
@@ -1943,7 +1943,7 @@ package body Port_Specification.Transform is
 
 
    --------------------------------------------------------------------------------------------
-   --  generate_dev_depend
+   --  generic_dev_require
    --------------------------------------------------------------------------------------------
    procedure generic_dev_require
      (specs      : in out Portspecs;
@@ -3523,7 +3523,7 @@ package body Port_Specification.Transform is
 
 
    --------------------------------------------------------------------------------------------
-   --  determine_mysql_package
+   --  determine_mysql_namebase
    --------------------------------------------------------------------------------------------
    function determine_mysql_namebase return String
    is

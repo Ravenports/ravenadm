@@ -2527,7 +2527,7 @@ package body Port_Specification is
 
 
    --------------------------------------------------------------------------------------------
-   --  check_deprecation
+   --  deprecation_valid
    --------------------------------------------------------------------------------------------
    function deprecation_valid (specs : Portspecs) return Boolean
    is
@@ -5379,7 +5379,7 @@ package body Port_Specification is
 
 
    --------------------------------------------------------------------------------------------
-   --  extra_uses_modules_sanity_check
+   --  extra_uses_modules_sanity_check_passes
    --------------------------------------------------------------------------------------------
    function extra_uses_modules_sanity_check_passes
      (specs  : Portspecs;
@@ -5465,7 +5465,7 @@ package body Port_Specification is
 
 
    --------------------------------------------------------------------------------------------
-   --  get_parse_error
+   --  definition_exists
    --------------------------------------------------------------------------------------------
    function definition_exists (specs : Portspecs; variable : String) return Boolean
    is
@@ -5770,7 +5770,7 @@ package body Port_Specification is
 
 
    --------------------------------------------------------------------------------------------
-   --  last_catchall_key
+   --  option_already_in_group
    --------------------------------------------------------------------------------------------
    function option_already_in_group (specs : Portspecs; option_name : String) return Boolean
    is

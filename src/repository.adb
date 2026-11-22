@@ -70,7 +70,7 @@ package body Repository is
 
 
    --------------------------------------------------------------------------------------------
-   --  rebuild_local_respository
+   --  preclean_repository
    --------------------------------------------------------------------------------------------
    procedure preclean_repository (repository    : String;
                                   major_release : String;

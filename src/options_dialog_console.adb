@@ -8,7 +8,7 @@ package body Options_Dialog_Console is
    package TIO renames Ada.Text_IO;
 
    --------------------------------------------------------------------------------------------
-   --  check_ravenports_version
+   --  launch_dialog
    --------------------------------------------------------------------------------------------
    function launch_dialog (specification : in out PSP.Portspecs) return Boolean
    is

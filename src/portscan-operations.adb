@@ -936,7 +936,7 @@ package body PortScan.Operations is
 
 
    --------------------------------------------------------------------------------------------
-   --  record_history_built
+   --  record_history_failed
    --------------------------------------------------------------------------------------------
    procedure record_history_failed
      (elapsed   : String;

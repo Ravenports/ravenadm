@@ -197,7 +197,7 @@ package body INI_File_Manager is
 
 
    --------------------------------------------------------------------------------------------
-   --  section_reset
+   --  section_list_reset
    --------------------------------------------------------------------------------------------
    procedure section_list_reset (section : String)
    is

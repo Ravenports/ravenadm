@@ -1568,7 +1568,7 @@ package body Pilot is
 
 
    --------------------------------------------------------------------------------------------
-   --  generate_repository
+   --  check_that_ravenadm_is_modern_enough
    --------------------------------------------------------------------------------------------
    procedure check_that_ravenadm_is_modern_enough
    is

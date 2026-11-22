@@ -61,7 +61,7 @@ package body Utilities is
 
 
    --------------------------------------------------------------------------------------------
-   --  mixed_opsys
+   --  valid_lower_opsys
    --------------------------------------------------------------------------------------------
    function valid_lower_opsys (candidate : String) return Boolean is
    begin

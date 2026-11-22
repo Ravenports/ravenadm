@@ -202,7 +202,7 @@ package body Ravenports is
 
 
    --------------------------------------------------------------------------------------------
-   --  retrieve_latest_ravenports
+   --  relocate_existing_ravenports
    --------------------------------------------------------------------------------------------
    function relocate_existing_ravenports return Boolean
    is

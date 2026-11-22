@@ -184,7 +184,7 @@ package body PortScan is
 
 
    --------------------------------------------------------------------------------------------
-   --  queue_is_empty
+   --  original_queue_size
    --------------------------------------------------------------------------------------------
    function original_queue_size return Natural is
    begin
@@ -264,9 +264,9 @@ package body PortScan is
    end subpackage_from_pkgname;
 
 
-   ------------------------------
-   --  convert_nsv_to_portkey  --
-   ------------------------------
+   ----------------------------------
+   --  convert_pkgname_to_portkey  --
+   ----------------------------------
    function convert_pkgname_to_portkey (pkgname : String) return String
    is
       --  expected format: namebase-subpackage-variant

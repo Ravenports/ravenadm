@@ -885,7 +885,7 @@ package body HelperText is
 
 
    --------------------------------------------------------------------
-   --  DQ
+   --  SQ
    --------------------------------------------------------------------
    function SQ (txt : String) return String is
    begin
@@ -894,7 +894,7 @@ package body HelperText is
 
 
    --------------------------------------------------------------------
-   --  DQ
+   --  shell_quoted
    --------------------------------------------------------------------
    function shell_quoted (txt : String) return String
    is

@@ -19,7 +19,7 @@ package body PortScan.Tests is
    package EX  renames Ada.Exceptions;
 
    --------------------------------------------------------------------------------------------
-   --  exec_phase_check_plist
+   --  exec_check_plist
    --------------------------------------------------------------------------------------------
    function exec_check_plist
      (specification : PSP.Portspecs;

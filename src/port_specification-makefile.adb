@@ -896,7 +896,7 @@ package body Port_Specification.Makefile is
 
 
    --------------------------------------------------------------------------------------------
-   --  generate_github_distfile
+   --  generate_github_distname
    --------------------------------------------------------------------------------------------
    function generate_github_distname (download_site : String) return String
    is

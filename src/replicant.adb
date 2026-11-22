@@ -1260,7 +1260,7 @@ package body Replicant is
 
 
    --------------------------------------------------------------------------------------------
-   --  populate_var_folder
+   --  copy_rc_default
    --------------------------------------------------------------------------------------------
    procedure copy_rc_default (path_to_etc : String)
    is
@@ -1343,7 +1343,7 @@ package body Replicant is
 
 
    --------------------------------------------------------------------------------------------
-   --  install_passwd
+   --  install_passwd_and_group
    --------------------------------------------------------------------------------------------
    procedure install_passwd_and_group (path_to_etc : String)
    is
@@ -1698,7 +1698,7 @@ package body Replicant is
 
 
    --------------------------------------------------------------------------------------------
-   --  process keyword files
+   --  process keyword_files
    --------------------------------------------------------------------------------------------
    procedure process_keyword_files (slave_mk : String; localbase : String)
    is

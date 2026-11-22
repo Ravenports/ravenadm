@@ -446,7 +446,7 @@ package body PortScan.Log is
 
 
    --------------------------------------------------------------------------------------------
-   --  set_scan_start_time
+   --  set_overall_start_time
    --------------------------------------------------------------------------------------------
    procedure set_overall_start_time (mark : CAL.Time) is
    begin
@@ -455,7 +455,7 @@ package body PortScan.Log is
 
 
    --------------------------------------------------------------------------------------------
-   --  set_scan_start_time
+   --  set_overall_complete
    --------------------------------------------------------------------------------------------
    procedure set_overall_complete (mark : CAL.Time) is
    begin
