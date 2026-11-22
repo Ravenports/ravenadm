@@ -1698,7 +1698,7 @@ package body Replicant is
 
 
    --------------------------------------------------------------------------------------------
-   --  process keyword_files
+   --  process_keyword_files
    --------------------------------------------------------------------------------------------
    procedure process_keyword_files (slave_mk : String; localbase : String)
    is

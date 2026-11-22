@@ -23,7 +23,7 @@ package body PortScan is
 
 
    --------------------------------------------------------------------------------------------
-   --  block_ekey
+   --  block_hash
    --------------------------------------------------------------------------------------------
    function block_hash (key : port_index) return CON.Hash_Type is
        preresult : constant CON.Hash_Type := CON.Hash_Type (key);

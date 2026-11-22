@@ -304,7 +304,7 @@ package body Options_Dialog is
 
 
    --------------------------------------------------------------------------------------------
-   --  colorize_groups
+   --  colorize_option
    --------------------------------------------------------------------------------------------
    function colorize_option (textdata : String) return TIC.Attributed_String
    is
