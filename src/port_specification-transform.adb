@@ -2093,12 +2093,12 @@ package body Port_Specification.Transform is
       end if;
 
       if not no_arguments_present (specs, module) then
-         if argument_present (specs, module, "85") then
-            flavor := "php85";
-         elsif argument_present (specs, module, "83") then
-            flavor := "php83";
-         elsif argument_present (specs, module, "84") then
+         if argument_present (specs, module, "84") then
             flavor := "php84";
+         elsif argument_present (specs, module, "85") then
+            flavor := "php85";
+         elsif argument_present (specs, module, "86") then
+            flavor := "php86";
          end if;
          hit_build   := argument_present (specs, module, BUILD);
          hit_phpize  := argument_present (specs, module, "phpize");
@@ -3510,10 +3510,10 @@ package body Port_Specification.Transform is
       if not no_arguments_present (specs, php_module) then
          if argument_present (specs, php_module, "84") then
             flavor := "php84";
-         elsif argument_present (specs, php_module, "83") then
-            flavor := "php83";
          elsif argument_present (specs, php_module, "85") then
             flavor := "php85";
+         elsif argument_present (specs, php_module, "86") then
+            flavor := "php86";
          end if;
       end if;
       hit_build := argument_present (specs, php_module, BUILD);
