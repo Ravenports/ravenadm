@@ -1576,6 +1576,8 @@ package body PortScan.Buildcycle is
          case platform_type is
             when linux | sunos =>
                return "/bin/bash";
+            when netbsd =>
+               return "/bin/sh -o emacs -o tabcomplete";
             when others =>
                return "/bin/sh";
          end case;
