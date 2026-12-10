@@ -1093,6 +1093,7 @@ package body Port_Specification is
                raise dupe_list_value with "Duplicate item '" & value & "'";
             end if;
             if value = "openssl30" or else
+              value = "openssl4" or else
               value = "libressl" or else
               value = "libressl-devel"
             then
@@ -5637,11 +5638,13 @@ package body Port_Specification is
       function known_ssl_variant (candidate : String) return Boolean
       is
          OSS3 : constant String := "openssl30";
+         OSS4 : constant String := "openssl4";
          LSS1 : constant String := "libressl";
          LSS2 : constant String := "libressl-devel";
       begin
          return
            candidate = OSS3 or else
+           candidate = OSS4 or else
            candidate = LSS1 or else
            candidate = LSS2;
       end known_ssl_variant;
