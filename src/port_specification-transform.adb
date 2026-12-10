@@ -3450,7 +3450,8 @@ package body Port_Specification.Transform is
       procedure import (position : string_crate.Cursor);
 
       --  All xorg components have this format : xorg-{COMPONENT}:primary:std
-      --      exceptions: xorg-xbitmaps
+      --      exceptions: xorg-xbitmaps (single package only)
+      --                  xorg-dmx      (named libdmx)
       --  All xorg components ending in "proto" are build-only depends (single)
       --      The rest are considered libraries (buildrun type)
       --  All libraries depend on pkgconfig and xorg-macros
@@ -3462,12 +3463,16 @@ package body Port_Specification.Transform is
          component_text : HT.Text renames string_crate.Element (position);
          component  : constant String := HT.USS (component_text);
       begin
-         if HT.trails (component, "proto") or else
-           component = "xbitmaps"
-         then
-            add_build_depends (specs, single_triplet ("xorg-" & component));
+         if component = "dmx" then
+            add_primdev_submodule (specs, "libdmx");
          else
-            add_primdev_submodule (specs, "xorg-" & component);
+            if HT.trails (component, "proto") or else
+              component = "xbitmaps"
+            then
+               add_build_depends (specs, single_triplet ("xorg-" & component));
+            else
+               add_primdev_submodule (specs, "xorg-" & component);
+            end if;
          end if;
          uses_xorg := True;
       end import;
