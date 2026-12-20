@@ -1367,7 +1367,7 @@ package body Port_Specification.Transform is
       if specs.uses_base.Contains (HT.SUS (ncurses)) then
          if argument_present (specs, ncurses, tinfo) then
             add_build_depends (specs, dev_triplet (ncurses));
-            if not argument_present (specs, module, BUILD) then
+            if not argument_present (specs, ncurses, BUILD) then
                add_buildrun_depends (specs, generic_triplet (ncurses, tinfo));
             end if;
          else
