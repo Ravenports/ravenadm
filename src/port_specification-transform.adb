@@ -1362,10 +1362,18 @@ package body Port_Specification.Transform is
    procedure apply_ncurses_module (specs : in out Portspecs)
    is
       ncurses : constant String := "ncurses";
+      tinfo   : constant String := "tinfo";
    begin
-      generic_devlib_module (specs, ncurses, ncurses);
       if specs.uses_base.Contains (HT.SUS (ncurses)) then
-         add_buildrun_depends (specs, generic_triplet ("ncurses", "terminfo"));
+         if argument_present (specs, ncurses, tinfo) then
+            add_build_depends (specs, dev_triplet (ncurses));
+            if not argument_present (specs, module, BUILD) then
+               add_buildrun_depends (specs, generic_triplet (ncurses, tinfo));
+            end if;
+         else
+            generic_devlib_module (specs, ncurses, ncurses);
+         end if;
+         add_buildrun_depends (specs, generic_triplet (ncurses, "terminfo"));
       end if;
    end apply_ncurses_module;
 
@@ -1940,29 +1948,6 @@ package body Port_Specification.Transform is
    begin
       generic_3B_module (specs, module, dependency);
    end apply_bison_module;
-
-
-   --------------------------------------------------------------------------------------------
-   --  generic_dev_require
-   --------------------------------------------------------------------------------------------
-   procedure generic_dev_require
-     (specs      : in out Portspecs;
-      module     : String;
-      dependency : String)
-   is
-      dev_present  : Boolean;
-   begin
-      if not specs.uses_base.Contains (HT.SUS (module)) then
-         return;
-      end if;
-      dev_present := no_arguments_present (specs, module) or else
-        argument_present (specs, module, BUILD) or else
-        argument_present (specs, module, BUILDRUN);
-
-      if dev_present then
-         add_build_depends (specs, dependency);
-      end if;
-   end generic_dev_require;
 
 
    --------------------------------------------------------------------------------------------
