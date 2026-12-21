@@ -1363,15 +1363,20 @@ package body Port_Specification.Transform is
    is
       ncurses : constant String := "ncurses";
       tinfo   : constant String := "tinfo";
+      devsuff : constant String := "dev";
    begin
       if specs.uses_base.Contains (HT.SUS (ncurses)) then
+         add_build_depends (specs, dev_triplet (ncurses));
          if argument_present (specs, ncurses, tinfo) then
-            add_build_depends (specs, dev_triplet (ncurses));
+            add_build_depends (specs, generic_triplet (ncurses, tinfo & devsuff));
             if not argument_present (specs, ncurses, BUILD) then
                add_buildrun_depends (specs, generic_triplet (ncurses, tinfo));
             end if;
          else
-            generic_devlib_module (specs, ncurses, ncurses);
+            add_build_depends (specs, generic_triplet (ncurses, ncurses & devsuff));
+            if not argument_present (specs, ncurses, BUILD) then
+               add_buildrun_depends (specs, primary_triplet (ncurses));
+            end if;
          end if;
          add_buildrun_depends (specs, generic_triplet (ncurses, "terminfo"));
       end if;
