@@ -10,6 +10,9 @@
 #if defined(__sun) && !defined(_LARGEFILE64_SOURCE)
 #define _LARGEFILE64_SOURCE 1
 #endif
+#if defined(__sun) && !defined(_TS_ERRNO)
+#define _TS_ERRNO 1
+#endif
 
 #include <unistd.h>
 #include <string.h>
@@ -130,6 +133,22 @@ activate_process_contract(int tmpl_fd)
    return (ct_tmpl_activate(tmpl_fd));
 }
 
+/* Released OmniOS ctfs versions reject O_CLOEXEC at open time. */
+static int
+open_contract_file(const char *path, int mode)
+{
+   int fd = open64(path, mode);
+
+   if (fd >= 0 && fcntl(fd, F_SETFD, FD_CLOEXEC) < 0)
+   {
+      int err = errno;
+      close(fd);
+      errno = err;
+      return (-1);
+   }
+   return (fd);
+}
+
 static int
 open_contract_control(int status_fd)
 {
@@ -146,7 +165,7 @@ open_contract_control(int status_fd)
    id = ct_status_get_id(status);
    ct_status_free(status);
    snprintf(path, sizeof(path), "/system/contract/process/%ld/ctl", (long)id);
-   return (open64(path, O_WRONLY | O_CLOEXEC));
+   return (open_contract_file(path, O_WRONLY));
 }
 
 static int
@@ -550,8 +569,14 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
 #endif
 
 #if defined(__sun)
-      tmpl_fd = open64("/system/contract/process/template", O_RDWR | O_CLOEXEC);
-      contract_err = tmpl_fd < 0 ? errno : activate_process_contract(tmpl_fd);
+      tmpl_fd = open_contract_file("/system/contract/process/template", O_RDWR);
+      if (tmpl_fd < 0)
+      {
+         contract_diagnostic(fd, "Cannot open build process contract template",
+                             errno);
+         _exit (-4);
+      }
+      contract_err = activate_process_contract(tmpl_fd);
       if (contract_err != 0)
       {
          contract_diagnostic(fd, "Cannot activate build process contract",
@@ -597,7 +622,7 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
          _exit (-4);
       }
 
-      status_fd = open64("/system/contract/process/latest", O_RDONLY | O_CLOEXEC);
+      status_fd = open_contract_file("/system/contract/process/latest", O_RDONLY);
       ctl_fd = status_fd < 0 ? -1 : open_contract_control(status_fd);
       if (ctl_fd < 0)
       {
