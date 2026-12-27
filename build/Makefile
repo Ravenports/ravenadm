@@ -28,6 +28,9 @@ PROCESSORS ?= 0
 ADAFLAGS= -gnatA -gnatyaAbBcdehfiklM100nOprsStx -fstack-check
 COBJS= unix_core.o walkdir.o open.o stat_opsc.o embedded_exec.o
 BASELIBS= -lucl_pic -lblake3_pic -lzstd_pic -lm
+.if "${OPSYS}" == "SunOS"
+BASELIBS+= -lcontract
+.endif
 BASEINCS= -I../rvn-format/src -I../rvn-format/src/ucl -I../rvn-format/src/blake3 \
 	-I../rvn-format/src/zstandard -I../rvn-format/src/unix -I../rvn-format/src/elf
 
