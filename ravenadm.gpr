@@ -11,8 +11,17 @@ project Ravenadm is
       for Default_Switches ("ada") use ("-g", "-fstack-check", "-gnatyaAbBcdehfiklnOprStxM100");
    end Compiler;
 
+   type Host_OS_Type is ("other", "SunOS");
+   Host_OS : Host_OS_Type := external ("RAVEN_HOST_OS", "other");
+   Base_Libs := ("-lucl_pic", "-lm", "-lblake3_pic", "-lzstd_pic");
+
    package Linker is
-      for Switches ("ada") use ("-lucl_pic", "-lm", "-lblake3_pic", "-lzstd_pic");
+      case Host_OS is
+         when "SunOS" =>
+            for Switches ("ada") use Base_Libs & ("-lcontract");
+         when "other" =>
+            for Switches ("ada") use Base_Libs;
+      end case;
    end Linker;
 
 end Ravenadm;

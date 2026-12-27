@@ -7,6 +7,10 @@
 
 #ifndef _WIN32
 
+#if defined(__sun) && !defined(_LARGEFILE64_SOURCE)
+#define _LARGEFILE64_SOURCE 1
+#endif
+
 #include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
@@ -16,6 +20,12 @@
 #include <errno.h>
 #include <sys/wait.h>
 #include <sys/mman.h>
+#if defined(__sun)
+#include <libcontract.h>
+#include <sys/contract.h>
+#include <sys/contract/process.h>
+#include <time.h>
+#endif
 #if defined __DragonFly__ || defined __FreeBSD__
 #include <sys/procctl.h>
 #endif
@@ -83,6 +93,90 @@ int reap_process (pid_t dead_pid_walking)
 }
 
 
+#if defined(__sun)
+/* Write diagnostics without using stdio in the forked supervisor. */
+static void
+contract_diagnostic(int fd, const char *message, int err)
+{
+   static const char prefix[] = " (error ";
+   static const char suffix[] = ")\n";
+   char digits[3 * sizeof(unsigned int)];
+   char *start = digits + sizeof(digits);
+   unsigned int number = (unsigned int)err;
+
+   do {
+      *--start = '0' + (number % 10);
+      number /= 10;
+   } while (number != 0);
+
+   (void) write(fd, message, strlen(message));
+   (void) write(fd, prefix, sizeof(prefix) - 1);
+   (void) write(fd, start, digits + sizeof(digits) - start);
+   (void) write(fd, suffix, sizeof(suffix) - 1);
+}
+
+/* libcontract interfaces return errno values, not -1. */
+static int
+activate_process_contract(int tmpl_fd)
+{
+   int err;
+
+   if ((err = ct_pr_tmpl_set_param(tmpl_fd, CT_PR_NOORPHAN)) != 0 ||
+       (err = ct_tmpl_set_critical(tmpl_fd, 0)) != 0 ||
+       (err = ct_tmpl_set_informative(tmpl_fd, 0)) != 0 ||
+       (err = ct_pr_tmpl_set_fatal(tmpl_fd, 0)) != 0)
+      return (err);
+
+   return (ct_tmpl_activate(tmpl_fd));
+}
+
+static int
+open_contract_control(int status_fd)
+{
+   char path[96];
+   ct_stathdl_t status;
+   ctid_t id;
+   int err;
+
+   if ((err = ct_status_read(status_fd, CTD_COMMON, &status)) != 0)
+   {
+      errno = err;
+      return (-1);
+   }
+   id = ct_status_get_id(status);
+   ct_status_free(status);
+   snprintf(path, sizeof(path), "/system/contract/process/%ld/ctl", (long)id);
+   return (open64(path, O_WRONLY | O_CLOEXEC));
+}
+
+static int
+abandon_process_contract(int ctl_fd, int status_fd)
+{
+   const struct timespec interval = { 0, 100000000L };
+   ct_stathdl_t status;
+   ctstate_t state;
+   int err;
+
+   if ((err = ct_ctl_abandon(ctl_fd)) != 0)
+      return (err);
+
+   /* The open status fd refers to this contract even after destruction. */
+   for (int attempt = 0; attempt <= 20; ++attempt)
+   {
+      if ((err = ct_status_read(status_fd, CTD_COMMON, &status)) != 0)
+         return (err);
+
+      state = ct_status_get_state(status);
+      ct_status_free(status);
+      if (state == CTS_DEAD)
+         return (0);
+
+      if (attempt < 20)
+         (void) nanosleep(&interval, NULL);
+   }
+   return (ETIMEDOUT);
+}
+#else
 /*
  * -------------------------
  * --  kill_process_tree  --
@@ -279,6 +373,7 @@ kill_process_tree (pid_t reaper_pid)
    return (0);
 #endif  /* __FreeBSD__ || __DragonFly__ || __linux__ */
 }
+#endif  /* __sun */
 
 
 /*
@@ -387,8 +482,13 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
 {
    pid_t fork1_pid;
    pid_t fork2_pid;
+#if defined(__sun)
+   int tmpl_fd, ctl_fd, status_fd, contract_err;
+#else
    pid_t child_pid;
+#endif
    pid_t wait_result;
+   int cleanup_rc;
    int zbuilder;
    int grand_status = 0;
 
@@ -420,7 +520,9 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
    if (fork1_pid == 0)
    {
       /* child of fork #1 */
+#if !defined(__sun)
       child_pid = getpid();
+#endif
       if (setsid() < 0)
       {
          _exit (-7);
@@ -447,7 +549,23 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
       }
 #endif
 
+#if defined(__sun)
+      tmpl_fd = open64("/system/contract/process/template", O_RDWR | O_CLOEXEC);
+      contract_err = tmpl_fd < 0 ? errno : activate_process_contract(tmpl_fd);
+      if (contract_err != 0)
+      {
+         contract_diagnostic(fd, "Cannot activate build process contract",
+                             contract_err);
+         _exit (-4);
+      }
+#endif
+
       fork2_pid = fork();
+#if defined(__sun)
+      if (fork2_pid != 0)
+         contract_err = ct_tmpl_clear(tmpl_fd);
+      close(tmpl_fd);
+#endif
       if (fork2_pid < 0)
       {
          _exit (-6);
@@ -471,6 +589,23 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
       }
 
       /* parent of grandchild (a.k.a child) */
+#if defined(__sun)
+      if (contract_err != 0)
+      {
+         contract_diagnostic(fd, "Cannot clear build process contract template",
+                             contract_err);
+         _exit (-4);
+      }
+
+      status_fd = open64("/system/contract/process/latest", O_RDONLY | O_CLOEXEC);
+      ctl_fd = status_fd < 0 ? -1 : open_contract_control(status_fd);
+      if (ctl_fd < 0)
+      {
+         contract_diagnostic(fd, "Cannot open build process contract", errno);
+         /* On supervisor exit the kernel abandons the NOORPHAN contract. */
+         _exit (-4);
+      }
+#endif
       ravenexec[zbuilder] = fork2_pid;
       do {
          wait_result = waitpid(fork2_pid, &grand_status, 0);
@@ -484,7 +619,18 @@ phase_execution (int builder, int fd, char *prog, int argc, char *argv[])
 	   * possibility of a stale fork2_pid during a long cleanup.
 	   */
       ravenexec[zbuilder] = 0;
-      if (kill_process_tree(child_pid) < 0 &&
+#if defined(__sun)
+      contract_err = abandon_process_contract(ctl_fd, status_fd);
+      close(ctl_fd);
+      close(status_fd);
+      if (contract_err != 0)
+         contract_diagnostic(fd, "Build process contract cleanup failed",
+                             contract_err);
+      cleanup_rc = contract_err == 0 ? 0 : -1;
+#else
+      cleanup_rc = kill_process_tree(child_pid);
+#endif
+      if (cleanup_rc < 0 &&
           WIFEXITED(grand_status) &&
           WEXITSTATUS(grand_status) == 0)
       {
