@@ -692,6 +692,7 @@ package body Specification_Parser is
                   exit;
                when F6 : missing_definition
                   | expansion_too_long
+                  | unclosed_expansion
                   | bad_modifier =>
                   spec.set_parse_error
                     (LN & "Variable expansion: " & EX.Exception_Message (F6));
@@ -967,6 +968,11 @@ package body Specification_Parser is
             end if;
             curly_right := curly_right + 1;
          end loop;
+         if not found then
+            raise unclosed_expansion
+              with "missing closing '}' in " & HT.DQ (canvas (curly_left .. front_marker));
+         end if;
+
          if found then
             if curly_right - curly_left - 2 = 0 then
                raise missing_definition with "zero-length variable name";

@@ -57,6 +57,7 @@ private
    missing_definition : exception;
    bad_modifier       : exception;
    expansion_too_long : exception;
+   unclosed_expansion : exception;
    mistabbed          : exception;
    mistabbed_40       : exception;
    integer_expected   : exception;
@@ -65,7 +66,8 @@ private
    generic_format     : exception;
    missing_file       : exception;
 
-   --  This looks for the pattern ${something}.  If not found, the original value is returned.
+   --  This looks for the pattern ${something}.  If no ${ is found, the original value is
+   --  returned.  If a ${ has no closing }, the unclosed_expansion exception is thrown.
    --  Otherwise it looks up "something".  If that's not a definition, the missing_definition
    --  exception is thrown, otherwise it's expanded.  If the $something contains a modifier
    --  (column followed by code) and that modifier is unknown or misused, the bad_modifier
