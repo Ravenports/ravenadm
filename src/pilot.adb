@@ -1021,7 +1021,8 @@ package body Pilot is
             use type DIR.File_Kind;
          begin
             if DIR.Exists (potential_file) and then
-              DIR.Kind (potential_file) = DIR.Ordinary_File
+              DIR.Kind (potential_file) = DIR.Ordinary_File and then
+              not Unix.target_is_executable (potential_file)
             then
                return valid_origin_file (potential_file);
             end if;

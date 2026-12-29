@@ -343,6 +343,19 @@ package body Unix is
 
 
    --------------------------------------------------------------------------------------------
+   --  target_is_executable
+   --------------------------------------------------------------------------------------------
+   function target_is_executable (provided_path : String) return Boolean
+   is
+      use type IC.int;
+      path : constant IC.char_array := IC.To_C (provided_path);
+      X_OK : constant IC.int := 1;
+   begin
+      return unix_access (path, X_OK) = 0;
+   end target_is_executable;
+
+
+   --------------------------------------------------------------------------------------------
    --  file_secure
    --------------------------------------------------------------------------------------------
    function file_secure (file_path : String) return Boolean

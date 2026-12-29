@@ -80,6 +80,9 @@ package Unix is
    --  to an existing file.
    function target_exists (provided_path : String) return Boolean;
 
+   --  Returns true if access(2) grants execute permission on the target.
+   function target_is_executable (provided_path : String) return Boolean;
+
    --  Returns true if given file is set at 400 permissions
    function file_secure (file_path : String) return Boolean;
 
