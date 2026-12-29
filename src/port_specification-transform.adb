@@ -1886,9 +1886,9 @@ package body Port_Specification.Transform is
    procedure apply_ruby_module (specs : in out Portspecs)
    is
       module     : constant String := "ruby";
-      v33        : constant String := "v33";
       v34        : constant String := "v34";
       v40        : constant String := "v40";
+      v41        : constant String := "v41";
    begin
       if not specs.uses_base.Contains (HT.SUS (module)) or else
         argument_present (specs, module, "interp")
@@ -1900,23 +1900,23 @@ package body Port_Specification.Transform is
          if argument_present (specs, module, v40) then
             add_build_depends (specs, RUBY40);
             specs.used_ruby := HT.SUS (v40);
-         elsif argument_present (specs, module, v34) then
+         elsif argument_present (specs, module, v41) then
+            add_build_depends (specs, RUBY41);
+            specs.used_ruby := HT.SUS (v41);
+         else -- default to current default
             add_build_depends (specs, RUBY34);
             specs.used_ruby := HT.SUS (v34);
-         else -- default to current default
-            add_build_depends (specs, RUBY33);
-            specs.used_ruby := HT.SUS (v33);
          end if;
       else
          if argument_present (specs, module, v40) then
             add_buildrun_depends (specs, RUBY40);
             specs.used_ruby := HT.SUS (v40);
-         elsif argument_present (specs, module, v34) then
+         elsif argument_present (specs, module, v41) then
+            add_buildrun_depends (specs, RUBY41);
+            specs.used_ruby := HT.SUS (v41);
+         else -- default to current default
             add_buildrun_depends (specs, RUBY34);
             specs.used_ruby := HT.SUS (v34);
-         else -- default to current default
-            add_buildrun_depends (specs, RUBY33);
-            specs.used_ruby := HT.SUS (v33);
          end if;
       end if;
    end apply_ruby_module;
@@ -2055,8 +2055,8 @@ package body Port_Specification.Transform is
                flavor := "v34";
             elsif argument_present (specs, module, "v40") then
                flavor := "v40";
-            elsif argument_present (specs, module, "v33") then
-               flavor := "v33";
+            elsif argument_present (specs, module, "v41") then
+               flavor := "v41";
             end if;
          end if;
          add_buildrun_depends (specs, "ruby-rubygems:single:" & flavor);

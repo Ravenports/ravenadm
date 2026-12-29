@@ -61,9 +61,9 @@ private
    GETTEXT  : constant String := "gettext";
    TCL90    : constant String := generic_triplet ("tcl90", "tools");
    TCL91    : constant String := generic_triplet ("tcl91", "tools");
-   RUBY33   : constant String := primary_triplet ("ruby33");
    RUBY34   : constant String := primary_triplet ("ruby34");
    RUBY40   : constant String := primary_triplet ("ruby40");
+   RUBY41   : constant String := primary_triplet ("ruby41");
    GNOMELIB : constant String := primary_triplet ("glib");
    GLIBDEV  : constant String := dev_triplet ("glib");
    GTDEV    : constant String := dev_triplet (GETTEXT);

@@ -35,7 +35,7 @@ package Definitions is
    default_pgsql     : constant String := "17";
    default_php       : constant String := "8.5";
    default_python3   : constant String := "3.14";
-   default_ruby      : constant String := "3.4";
+   default_ruby      : constant String := "4.0";
    default_tcltk     : constant String := "9.0";
 
    default_binutils  : constant String := "ravensys-binutils:" & variant_standard;

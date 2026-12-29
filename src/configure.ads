@@ -82,7 +82,7 @@ private
    version_D : constant String := "8.4:" & default_php & ":8.6";
    version_E : constant String := "15:16:" & default_pgsql & ":18:19";
    version_F : constant String := default_python3 & ":3.15";
-   version_G : constant String := "3.3:" & default_ruby & ":4.0";
+   version_G : constant String := "3.4:" & default_ruby & ":4.1";
    version_H : constant String := "openssl30:openssl4:" & default_ssl & ":libressl-devel";
    version_I : constant String := default_tcltk & ":9.1";
 
