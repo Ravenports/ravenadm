@@ -986,6 +986,7 @@ package body Port_Specification.Makefile is
       procedure check_for_generated (position : string_crate.Cursor);
       procedure check_for_generated_shift (position : string_crate.Cursor);
       procedure check_for_generated_crate (position : string_crate.Cursor);
+      procedure check_for_generated_cberg (position : string_crate.Cursor);
 
       target_set    : Boolean := False;
       shift_tgt_set : Boolean := False;
@@ -1051,6 +1052,47 @@ package body Port_Specification.Makefile is
             end;
          end;
       end check_for_generated;
+
+      procedure check_for_generated_cberg (position : string_crate.Cursor)
+      is
+         pload : String := HT.USS (string_crate.Element (position));
+      begin
+         declare
+            group   : HT.Text := HT.SUS (HT.part_2 (pload, ":"));
+            dlsite  : String  := HT.USS (specs.dl_sites.Element (group).list.First_Element);
+            gh_args : String  := HT.part_2 (dlsite, "/");
+            num_colons : constant Natural := HT.count_char (gh_args, LAT.Colon);
+         begin
+            if not HT.leads (dlsite, "CODEBERG/") then
+               return;
+            end if;
+            if num_colons < 3 then
+               --  It's a codeberg site, but there's no extraction wrksrc override
+               return;
+            end if;
+            if HT.specific_field (gh_args, 4, ":") = "" then
+               --  The extraction field is blank
+               return;
+            end if;
+            if not target_set then
+               send (LAT.LF & "github-relocation:");
+               target_set := True;
+            end if;
+            send (LAT.LF & LAT.HT & "# relocate " & HT.specific_field (gh_args, 1, ":") &
+                    "/" & HT.specific_field (gh_args, 2, ":") & " project");
+            declare
+               reldir     : constant String := HT.specific_field (gh_args, 4, ":");
+               extractdir : constant String := HT.specific_field (gh_args, 2, ":");
+            begin
+               send (LAT.HT & "@${RM} -r ${WRKSRC}/" & reldir & LAT.LF &
+                     LAT.HT & "@${MKDIR} ${WRKSRC}/" & HT.head (reldir, "/") & LAT.LF &
+                     LAT.HT & "@${ECHO_MSG} " & LAT.Quotation & "==> Relocating " & extractdir &
+                              " to WRKSRC/" & reldir & LAT.Quotation & LAT.LF &
+                     LAT.HT & "@${MV} ${WRKDIR}/" & extractdir & " ${WRKSRC}/" & reldir & LAT.LF &
+                     LAT.HT & "@${LN} -s ${WRKSRC:T}/" & reldir & " ${WRKDIR}/" & extractdir);
+            end;
+         end;
+      end check_for_generated_cberg;
 
       procedure check_for_generated_shift (position : string_crate.Cursor)
       is
@@ -1143,6 +1185,8 @@ package body Port_Specification.Makefile is
    begin
       specs.distfiles.Iterate (filter_to_generated'Access);
       genfile_list.Iterate (check_for_generated'Access);
+      -- DO NOT RESET target_set yet, piggy-back on github-relocation
+      genfile_list.Iterate (check_for_generated_cberg'Access);
       target_set := False;
       genfile_list.Iterate (check_for_generated_shift'Access);
       target_set := False;
