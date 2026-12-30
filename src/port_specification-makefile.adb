@@ -268,6 +268,8 @@ package body Port_Specification.Makefile is
                   send ("DISTNAME", generate_github_distname (first_dlsite));
                elsif HT.leads (first_dlsite, "GITLAB/") then
                   send ("DISTNAME", generate_gitlab_distname (first_dlsite));
+               elsif HT.leads (first_dlsite, "CODEBERG/") then
+                  send ("DISTNAME", generate_gitlab_distname (first_dlsite));
                elsif HT.leads (first_dlsite, "CRATES/") then
                   send ("DISTNAME", generate_crates_distname (first_dlsite));
                end if;
@@ -1013,6 +1015,7 @@ package body Port_Specification.Makefile is
             if not HT.leads (dlsite, "GITHUB/") and then
               not HT.leads (dlsite, "GITHUB_PRIVATE/") and then
               not HT.leads (dlsite, "GHPRIV/") and then
+              not HT.leads (dlsite, "CODEBERG/") and then
               not HT.leads (dlsite, "GITLAB/")
             then
                return;
@@ -1140,7 +1143,9 @@ package body Port_Specification.Makefile is
    begin
       specs.distfiles.Iterate (filter_to_generated'Access);
       genfile_list.Iterate (check_for_generated'Access);
+      target_set := False;
       genfile_list.Iterate (check_for_generated_shift'Access);
+      target_set := False;
       genfile_list.Iterate (check_for_generated_crate'Access);
    end handle_github_relocations;
 
