@@ -1033,7 +1033,7 @@ package body Port_Specification.Makefile is
                send (LAT.LF & "github-relocation:");
                target_set := True;
             end if;
-            send (LAT.HT & "# relocate " & HT.specific_field (gh_args, 1, ":") &
+            send (LAT.LF & LAT.HT & "# relocate " & HT.specific_field (gh_args, 1, ":") &
                     "/" & HT.specific_field (gh_args, 2, ":") & " project");
             declare
                reldir     : constant String := HT.specific_field (gh_args, 4, ":");
