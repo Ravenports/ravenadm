@@ -1016,7 +1016,6 @@ package body Port_Specification.Makefile is
             if not HT.leads (dlsite, "GITHUB/") and then
               not HT.leads (dlsite, "GITHUB_PRIVATE/") and then
               not HT.leads (dlsite, "GHPRIV/") and then
-              not HT.leads (dlsite, "CODEBERG/") and then
               not HT.leads (dlsite, "GITLAB/")
             then
                return;
@@ -1075,7 +1074,7 @@ package body Port_Specification.Makefile is
                return;
             end if;
             if not target_set then
-               send (LAT.LF & "github-relocation:");
+               send (LAT.LF & "codeberg-relocation:");
                target_set := True;
             end if;
             send (LAT.LF & LAT.HT & "# relocate " & HT.specific_field (gh_args, 1, ":") &
@@ -1185,7 +1184,7 @@ package body Port_Specification.Makefile is
    begin
       specs.distfiles.Iterate (filter_to_generated'Access);
       genfile_list.Iterate (check_for_generated'Access);
-      -- DO NOT RESET target_set yet, piggy-back on github-relocation
+      target_set := False;
       genfile_list.Iterate (check_for_generated_cberg'Access);
       target_set := False;
       genfile_list.Iterate (check_for_generated_shift'Access);
