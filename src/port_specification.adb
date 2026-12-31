@@ -3633,7 +3633,7 @@ package body Port_Specification is
 
       subtype uses_string is String (1 .. 15);
 
-      --  Keep in alphabetical order for future conversion to binary search
+      --  Keep in alphabetical order (critical)
       all_keywords : constant array (1 .. total_modules) of uses_string :=
         (
          "ada            ",
@@ -3718,7 +3718,10 @@ package body Port_Specification is
          "zlib           ",
          "zstd           "
         );
-      bandolier : uses_string := (others => ' ');
+      bandolier : uses_string := (others => LAT.Space);
+      Low       : Natural := all_keywords'First;
+      High      : Natural := all_keywords'Last;
+      Mid       : Natural;
 
    begin
       declare
@@ -3731,9 +3734,16 @@ package body Port_Specification is
          bandolier (1 .. module'Length) := module;
       end;
 
-      for index in all_keywords'Range loop
-         if all_keywords (index) = bandolier then
+      loop
+         Mid := (Low + High) / 2;
+         if bandolier = all_keywords (Mid)  then
             return True;
+         elsif bandolier < all_keywords (Mid) then
+            exit when Low = Mid;
+            High := Mid - 1;
+         else
+            exit when High = Mid;
+            Low := Mid + 1;
          end if;
       end loop;
 
