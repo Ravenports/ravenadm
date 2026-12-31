@@ -3806,11 +3806,11 @@ package body Port_Specification is
    function valid_broken_pgsql_value (value : String) return Boolean is
    begin
       return
+        value = "19" or else
         value = "18" or else
         value = "17" or else
         value = "16" or else
-        value = "15" or else
-        value = "14";
+        value = "15";
    end valid_broken_pgsql_value;
 
 
