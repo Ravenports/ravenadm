@@ -335,6 +335,7 @@ package body Port_Specification.Transform is
       apply_lzo_module (specs);
       apply_bz2_module (specs);
       apply_bsd_module (specs);
+      apply_go_module  (specs);
       apply_xz_module  (specs);
       apply_expat_module (specs);
       apply_cargo_module (specs);
@@ -992,6 +993,18 @@ package body Port_Specification.Transform is
    begin
       generic_build_module (specs, module, dependency);
    end apply_gmake_module;
+
+
+   --------------------------------------------------------------------------------------------
+   --  apply_go_module
+   --------------------------------------------------------------------------------------------
+   procedure apply_go_module (specs : in out Portspecs)
+   is
+      module     : constant String := "go";
+      dependency : constant String := single_triplet ("golang");
+   begin
+      generic_build_module (specs, module, dependency);
+   end apply_go_module;
 
 
    --------------------------------------------------------------------------------------------
