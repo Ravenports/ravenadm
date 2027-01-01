@@ -4297,7 +4297,7 @@ package body Port_Specification is
    --------------------------------------------------------------------------------------------
    function keyword_is_valid (keyword : String) return Boolean
    is
-      total_keywords : constant Positive := 72;
+      total_keywords : constant Positive := 73;
 
       subtype keyword_string is String (1 .. 13);
 
@@ -4306,6 +4306,7 @@ package body Port_Specification is
         (
          "accessibility",
          "ada          ",
+         "ai           ",
          "arabic       ",
          "archivers    ",
          "astro        ",
