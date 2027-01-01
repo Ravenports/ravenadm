@@ -7,7 +7,7 @@ package Definitions is
 
    raven_version_major : constant String := "3";
    raven_version_minor : constant String := "61";
-   copyright_years     : constant String := "2015-2026";
+   copyright_years     : constant String := "2015-2027";
 
    raven_tool        : constant String := "ravenadm";
    variant_standard  : constant String := "std";
